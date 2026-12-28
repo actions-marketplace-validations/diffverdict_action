@@ -170,8 +170,9 @@ The action runs on Gitea and Forgejo Actions too. Reference it by full URL,
 ## DiffVerdict Cloud
 
 Add `DIFFVERDICT_SERVER` and `DIFFVERDICT_API_KEY` to the step's `env` (from variables and secrets) and the
-review runs on [DiffVerdict Cloud](https://diffverdict.com), the hosted service (opening soon), with your
-organization's central policy, history and dashboards. Nothing else changes.
+review runs on [DiffVerdict Cloud](https://diffverdict.com), the hosted service, with your
+organization's central policy, history and dashboards. Nothing else changes. [Create a free account](https://diffverdict.com/app#/signup)
+to get an API key.
 
 ## More
 
