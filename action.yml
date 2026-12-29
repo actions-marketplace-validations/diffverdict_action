@@ -63,7 +63,7 @@ inputs:
 
   engine-ref:
     description: "DiffVerdict release (git tag of github.com/diffverdict/diffverdict) to run. Default: the release this action version was cut from."
-    default: v7.8.1
+    default: v7.9.0
 
 outputs:
   decision:
@@ -76,7 +76,7 @@ outputs:
 runs:
   using: composite
   steps:
-    # stdlib-only engine: a shallow clone is the whole install (no pip, works on any runner)
+    # stdlib-only engine: a shallow clone is the whole install (no pip; needs Python 3.11 or newer)
     - id: engine
       shell: bash
       env:
@@ -128,6 +128,8 @@ runs:
         MG_LABELS: ${{ inputs.labels }}
       run: |
         py=python3; command -v python3 >/dev/null || py=python
+        "$py" -c 'import sys; sys.exit(sys.version_info < (3, 11))' || {
+          echo "::error title=DiffVerdict::This runner has $("$py" -V 2>&1); DiffVerdict needs 3.11 or newer. Add actions/setup-python before it."; exit 1; }
         args=(ci --platform github --fail-on "$MG_FAIL_ON" --markdown "$RUNNER_TEMP/diffverdict.md")
         [ "$MG_COMMENT" = "true" ] || args+=(--no-comment)
         [ "$MG_ANNOTATIONS" = "true" ] || args+=(--no-annotations)
@@ -148,7 +150,7 @@ runs:
 
     # runs after a FAIL too; `decision` is only set once the review (and the SARIF file) exists
     - if: ${{ always() && inputs.sarif == 'true' && steps.review.outputs.decision != '' }}
-      uses: github/codeql-action/upload-sarif@v3
+      uses: github/codeql-action/upload-sarif@v4
       with:
         sarif_file: ${{ runner.temp }}/diffverdict.sarif
         category: diffverdict
