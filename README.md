@@ -29,6 +29,7 @@ name: diffverdict
 on:
   pull_request:   # not pull_request_target: that runs fork code with a write token
     types: [opened, synchronize, reopened, edited]   # edited: a new title or description is reviewed too
+  merge_group:    # only if you use a merge queue: lets this check report there
 
 permissions:
   contents: read
@@ -38,7 +39,7 @@ jobs:
   diffverdict:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0    # DiffVerdict diffs base...head, so it needs the history
       - uses: diffverdict/action@v7
@@ -50,7 +51,7 @@ jobs:
 **3. Make the check required**, so a FAIL blocks the merge: **Settings → Rules → Rulesets → New branch
 ruleset →** target your default branch **→ Require status checks to pass →** add **diffverdict** → save.
 
-`@v7` follows the latest 7.x release. Pin `@v7.8.1` or a commit SHA to freeze it.
+`@v7` follows the latest 7.x release. Pin `@v7.9.0` or a commit SHA to freeze it.
 
 ### What you'll see
 
@@ -80,7 +81,7 @@ ruleset →** target your default branch **→ Require status checks to pass →
 | `llm` | `false` | Add the LLM Review pillar (needs `ANTHROPIC_API_KEY` in the job env; never fails a PR alone) |
 | `agent-eval-suite`, `agent-eval-agent`, `agent-eval-trials`, `agent-eval-args`, `agent-eval-results`, `agent-eval-baseline` | | Gate changes to an AI agent on its eval suite ([agent-eval-kit](https://github.com/diffverdict/diffverdict/blob/main/docs/agent-eval.md)) |
 | `github-token` | `github.token` | Token for the comment, labels and reviews |
-| `engine-ref` | `v7.8.1` | Engine release to run (a tag of `diffverdict/diffverdict`) |
+| `engine-ref` | `v7.9.0` | Engine release to run (a tag of `diffverdict/diffverdict`) |
 
 **Outputs:** `decision` (`pass` / `review` / `fail`) and `score` (0-100).
 
